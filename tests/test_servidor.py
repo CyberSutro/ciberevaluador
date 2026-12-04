@@ -248,11 +248,12 @@ def test_cuerpo_no_leido_no_se_interpreta_como_otra_peticion(cliente, cabecera_e
     """Un cuerpo rechazado sin leer (403 por Origin, 405...) no debe procesarse como
     una segunda petición en la misma conexión (evita eludir la comprobación de Origin)."""
     e = _crear(cliente)
-    interior = b"DELETE %s/%s HTTP/1.1\r\nHost: %s\r\n\r\n" % (
-        API_EVAL.encode(), e["id"].encode(), cliente.host.encode())
+    clave = b"%s: %s\r\n" % (servidor.CABECERA_TOKEN.encode(), cliente.token.encode())
+    interior = b"DELETE %s/%s HTTP/1.1\r\nHost: %s\r\n%s\r\n" % (
+        API_EVAL.encode(), e["id"].encode(), cliente.host.encode(), clave)
     ruta = b"/api/evaluaciones" if cabecera_extra else b"/api/info"
     peticion = (
-        b"POST " + ruta + b" HTTP/1.1\r\nHost: " + cliente.host.encode() + b"\r\n" + cabecera_extra
+        b"POST " + ruta + b" HTTP/1.1\r\nHost: " + cliente.host.encode() + b"\r\n" + clave + cabecera_extra
         + b"Content-Type: application/json\r\nContent-Length: %d\r\n\r\n" % len(interior) + interior
     )
     with socket.create_connection(("127.0.0.1", cliente.puerto), timeout=10) as s:
@@ -288,6 +289,7 @@ def test_limite_de_tamano_413(cliente):
     try:
         conexion.putrequest("POST", API_EVAL, skip_host=True)
         conexion.putheader("Host", cliente.host)
+        conexion.putheader(servidor.CABECERA_TOKEN, cliente.token)
         conexion.putheader("Content-Type", "application/json")
         conexion.putheader("Content-Length", str(servidor.MAX_CUERPO + 1))
         conexion.endheaders()
@@ -304,6 +306,7 @@ def test_content_length_no_valido_400(cliente):
     try:
         conexion.putrequest("POST", API_EVAL, skip_host=True)
         conexion.putheader("Host", cliente.host)
+        conexion.putheader(servidor.CABECERA_TOKEN, cliente.token)
         conexion.putheader("Content-Type", "application/json")
         conexion.putheader("Content-Length", "-5")
         conexion.endheaders()
@@ -388,3 +391,86 @@ def test_cli_version_y_ayuda():
     )
     assert resultado.returncode == 0
     assert "uso:" in resultado.stdout and "--no-navegador" in resultado.stdout
+
+
+# -- clave de sesión (acceso desde otros usuarios o procesos locales) -------------
+
+
+@pytest.mark.parametrize(
+    "metodo, ruta",
+    [
+        ("GET", "/api/controles"),
+        ("GET", "/api/info"),
+        ("GET", API_EVAL),
+        ("POST", API_EVAL),
+        ("POST", "/api/importar"),
+        ("GET", API_EVAL + "/" + "a" * 32),
+        ("PUT", API_EVAL + "/" + "a" * 32),
+        ("DELETE", API_EVAL + "/" + "a" * 32),
+        ("GET", API_EVAL + "/" + "a" * 32 + "/exportar.json"),
+        ("GET", API_EVAL + "/" + "a" * 32 + "/exportar.xlsx"),
+    ],
+)
+def test_api_sin_clave_da_401(cliente_sin_clave, metodo, ruta):
+    cuerpo = {} if metodo in ("POST", "PUT") else None
+    estado, _, datos = cliente_sin_clave.json(metodo, ruta, cuerpo)
+    assert estado == 401
+    assert "error" in datos
+
+
+def test_api_con_clave_incorrecta_da_401(servidor_prueba, cliente):
+    _crear(cliente)
+    intruso = type(cliente)(servidor_prueba.puerto, "x" * len(servidor_prueba.token))
+    assert intruso.json("GET", API_EVAL)[0] == 401
+    assert type(cliente)(servidor_prueba.puerto, servidor_prueba.token + "x").json("GET", API_EVAL)[0] == 401
+
+
+def test_intruso_no_puede_leer_modificar_ni_borrar(servidor_prueba, cliente, cliente_sin_clave):
+    e = _crear(cliente, {"nombre": "Secreta", "organizacion": "Empresa"})
+    ruta = f"{API_EVAL}/{e['id']}"
+    assert cliente_sin_clave.json("GET", ruta)[0] == 401
+    assert cliente_sin_clave.json("PUT", ruta, dict(e, nombre="Falsa"))[0] == 401
+    assert cliente_sin_clave.json("DELETE", ruta)[0] == 401
+    estado, _, actual = cliente.json("GET", ruta)
+    assert estado == 200 and actual["nombre"] == "Secreta"
+
+
+def test_interfaz_publica_sin_clave(cliente_sin_clave):
+    assert cliente_sin_clave.peticion("GET", "/")[0] == 200
+    assert cliente_sin_clave.peticion("GET", "/static/js/app.js")[0] == 200
+
+
+def test_codigo_de_acceso_se_canjea_una_sola_vez(servidor_prueba, cliente_sin_clave):
+    codigo = servidor_prueba.codigo_acceso
+    assert servidor_prueba.url_acceso.endswith("#acceso=" + codigo)
+    assert cliente_sin_clave.json("POST", "/api/sesion", {"codigo": "incorrecto"})[0] == 403
+    estado, _, datos = cliente_sin_clave.json("POST", "/api/sesion", {"codigo": codigo})
+    assert estado == 200 and datos == {"token": servidor_prueba.token}
+    # Quien vea el enlace después ya no obtiene nada.
+    assert cliente_sin_clave.json("POST", "/api/sesion", {"codigo": codigo})[0] == 403
+    assert type(cliente_sin_clave)(servidor_prueba.puerto, datos["token"]).json("GET", API_EVAL)[0] == 200
+
+
+@pytest.mark.parametrize("cuerpo", [None, {}, {"codigo": 5}, ["x"]])
+def test_sesion_cuerpo_no_valido_403(cliente_sin_clave, cuerpo):
+    assert cliente_sin_clave.json("POST", "/api/sesion", cuerpo)[0] in (400, 403)
+
+
+def test_sesion_con_origen_ajeno_403(servidor_prueba, cliente_sin_clave):
+    estado, _, _ = cliente_sin_clave.json(
+        "POST", "/api/sesion", {"codigo": servidor_prueba.codigo_acceso}, {"Origin": "http://evil.example"}
+    )
+    assert estado == 403
+    # El intento rechazado no consume el código.
+    assert cliente_sin_clave.json("POST", "/api/sesion", {"codigo": servidor_prueba.codigo_acceso})[0] == 200
+
+
+def test_clave_y_codigo_distintos_en_cada_arranque(tmp_path, datos_sesion, carpeta_static):
+    a = servidor.ServidorCiberevaluador(0, tmp_path / "a", datos_sesion, carpeta_static=carpeta_static)
+    b = servidor.ServidorCiberevaluador(0, tmp_path / "b", datos_sesion, carpeta_static=carpeta_static)
+    try:
+        assert a.token != b.token and a.codigo_acceso != b.codigo_acceso
+        assert len(a.token) >= 40 and a.token != a.codigo_acceso
+    finally:
+        a.server_close()
+        b.server_close()

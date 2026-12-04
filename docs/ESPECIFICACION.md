@@ -136,10 +136,17 @@ Servidor: `http.server.ThreadingHTTPServer`, escucha **solo en 127.0.0.1**. Toda
 | `GET /api/evaluaciones/<id>/exportar.xlsx` | Descarga Excel (hojas: Resumen, Instrucciones, una por control, Créditos; con gráficos nativos). |
 | `GET /api/evaluaciones/<id>/exportar.json` | Descarga el JSON (Content-Disposition attachment). |
 | `GET /api/info` | `{"version": "...", "carpeta_datos": "..."}` |
+| `POST /api/sesion` | Body `{"codigo": "<código de un solo uso>"}` → `{"token": "<clave de sesión>"}`. 403 si el código no es válido o ya se usó. Única ruta `/api/` que no exige la clave. |
 
-Errores: `{"error": "mensaje en español"}` con 400/404/405/413/500.
+Errores: `{"error": "mensaje en español"}` con 400/401/403/404/405/413/500.
 
 Seguridad obligatoria:
+- **Clave de sesión (desde 1.2.0).** En cada arranque el servidor genera `token` (`secrets.token_urlsafe(32)`) y un
+  `codigo_acceso` de un solo uso. La CLI abre/muestra `http://127.0.0.1:<puerto>/#acceso=<codigo>` (el fragmento `#`
+  nunca viaja en peticiones HTTP). La interfaz canjea el código en `POST /api/sesion`, guarda la clave en `localStorage`
+  y la envía en la cabecera `X-CiberEvaluador-Token` en **toda** ruta `/api/` (incluidas lecturas y descargas, que se
+  hacen con `fetch`). Sin clave válida (comparación en tiempo constante) → 401. `/` y `/static/` son públicos (código
+  abierto, sin datos). Protege frente a otros usuarios o procesos locales que puedan conectarse a 127.0.0.1.
 - `id` validado con `^[0-9a-f]{32}$` (evita path traversal). Archivos en la carpeta de datos como `<id>.json`.
 - Validar cabecera `Host` ∈ {`127.0.0.1:<puerto>`, `localhost:<puerto>`} (anti DNS-rebinding) → 403 si no.
 - Para métodos que modifican (POST/PUT/DELETE): exigir `Content-Type: application/json` (cuando hay body) y, si viene

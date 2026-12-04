@@ -1,6 +1,6 @@
 # CiberEvaluador
 
-`versión 1.1.0` · `Python 3.9+` · `licencia GPL-3.0-or-later` · `en español` · `100 % local`
+`versión 1.2.0` · `Python 3.9+` · `licencia GPL-3.0-or-later` · `en español` · `100 % local`
 
 Aplicación local para **autoevaluar la madurez de ciberseguridad** de una organización con
 base en los **CIS Critical Security Controls® v8**. Reproduce con exactitud la metodología de
@@ -101,8 +101,14 @@ Inicia la aplicación con:
 ciberevaluador
 ```
 
-Se abrirá el navegador en `http://127.0.0.1:8765` (o el siguiente puerto libre). La terminal
-mostrará la dirección y la carpeta de datos. **Pulsa Ctrl+C en la terminal para salir.**
+Se abrirá el navegador en `http://127.0.0.1:8765` (o el siguiente puerto libre) con un
+**enlace de acceso personal** del tipo `http://127.0.0.1:8765/#acceso=…`. La terminal muestra
+ese enlace y la carpeta de datos. **Pulsa Ctrl+C en la terminal para salir.**
+
+Si el navegador no se abre solo, copia el enlace completo que muestra la terminal (con la parte
+`#acceso=…`). El enlace sirve **una sola vez**: después, ese navegador recuerda el acceso
+mientras la app siga en marcha y puedes volver a entrar en `http://127.0.0.1:8765`. Si ves el
+aviso «Esta pestaña no tiene acceso», cierra la app con Ctrl+C y vuelve a iniciarla.
 
 ### Si el comando `ciberevaluador` no se reconoce
 
@@ -231,6 +237,10 @@ Los valores globales (madurez, niveles, IG y ATT&CK) no se ven afectados.
   exportas.
 - El servidor aplica medidas contra ataques desde otras páginas web (validación de `Host` y
   `Origin`, política de seguridad de contenido estricta).
+- **Clave de sesión.** Cada vez que se inicia, el servidor genera una clave aleatoria que
+  exige en todas las peticiones a la API. El navegador la obtiene con el código de un solo uso
+  del enlace de acceso. Así, otros usuarios o programas del mismo equipo no pueden leer,
+  modificar ni borrar tus evaluaciones aunque puedan conectarse a `127.0.0.1`.
 
 ## Desarrollo
 

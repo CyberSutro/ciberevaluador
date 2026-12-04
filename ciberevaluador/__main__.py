@@ -107,9 +107,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Error: no se pudo iniciar el servidor. {error}", file=sys.stderr)
         return 1
 
-    url = servidor_http.url
+    url = servidor_http.url_acceso
     print(f"CiberEvaluador {__version__}")
     print(f"Interfaz web:      {url}")
+    print("                   (enlace personal de un solo uso: no lo compartas)")
     print(f"Carpeta de datos:  {servidor_http.almacen.carpeta}")
     print("Pulsa Ctrl+C para salir.")
     sys.stdout.flush()

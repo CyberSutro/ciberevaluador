@@ -34,9 +34,10 @@ def datos(datos_sesion) -> Dict[str, Any]:
 class Cliente:
     """Cliente HTTP mínimo para hablar con el servidor de pruebas."""
 
-    def __init__(self, puerto: int):
+    def __init__(self, puerto: int, token: Optional[str] = None):
         self.puerto = puerto
         self.host = f"127.0.0.1:{puerto}"
+        self.token = token
 
     def peticion(
         self,
@@ -52,6 +53,8 @@ class Cliente:
         """
         conexion = http.client.HTTPConnection("127.0.0.1", self.puerto, timeout=10)
         enviar_cabeceras = {"Host": self.host}
+        if self.token:
+            enviar_cabeceras[servidor.CABECERA_TOKEN] = self.token
         datos_cuerpo = None
         if cuerpo is not None:
             datos_cuerpo = json.dumps(cuerpo).encode("utf-8")
@@ -105,4 +108,11 @@ def servidor_prueba(tmp_path, carpeta_static, datos_sesion):
 
 @pytest.fixture
 def cliente(servidor_prueba) -> Cliente:
+    """Cliente con la clave de sesión (como el navegador tras abrir el enlace)."""
+    return Cliente(servidor_prueba.puerto, servidor_prueba.token)
+
+
+@pytest.fixture
+def cliente_sin_clave(servidor_prueba) -> Cliente:
+    """Cliente sin clave: otro usuario o proceso del mismo equipo."""
     return Cliente(servidor_prueba.puerto)

@@ -14,10 +14,13 @@ JSON para gestionar evaluaciones. Medidas de seguridad aplicadas:
 
 from __future__ import annotations
 
+import hmac
 import json
 import re
+import secrets
 import socketserver
 import sys
+import threading
 import traceback
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -47,6 +50,22 @@ PUERTO_POR_DEFECTO = 8765
 MAX_CUERPO = 5 * 1024 * 1024
 
 #: Política de seguridad de contenidos.
+#: Cabecera con la clave de sesión que exige toda ruta ``/api/`` (salvo ``/api/sesion``).
+CABECERA_TOKEN = "X-CiberEvaluador-Token"
+
+MENSAJE_SIN_ACCESO = (
+    "Acceso no autorizado. Abre CiberEvaluador con el enlace que aparece en la ventana "
+    "de comandos al iniciarlo."
+)
+MENSAJE_CODIGO_NO_VALIDO = (
+    "El enlace de acceso no es válido o ya se usó. Cierra CiberEvaluador (Ctrl+C) y "
+    "vuelve a iniciarlo para obtener un enlace nuevo."
+)
+
+#: Rutas que no exigen la clave de sesión: la interfaz (código abierto, sin datos)
+#: y el canje del código de un solo uso por la clave.
+RUTAS_PUBLICAS = frozenset({"index", "static", "sesion"})
+
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
     "object-src 'none'; frame-ancestors 'none'"
@@ -79,6 +98,7 @@ TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 #: Mensajes de error en español para los códigos HTTP habituales.
 MENSAJES = {
     400: "Petición no válida.",
+    401: "Acceso no autorizado.",
     403: "Acceso denegado.",
     404: "Recurso no encontrado.",
     405: "Método no permitido para este recurso.",
@@ -106,6 +126,7 @@ _METODOS = {
     "evaluacion": ("GET", "PUT", "DELETE"),
     "exportar": ("GET",),
     "importar": ("POST",),
+    "sesion": ("POST",),
 }
 
 
@@ -151,6 +172,7 @@ def _resolver_ruta(ruta: str) -> Tuple[Optional[str], Dict[str, str]]:
         "/api/info": "info",
         "/api/evaluaciones": "evaluaciones",
         "/api/importar": "importar",
+        "/api/sesion": "sesion",
     }
     if ruta in fijas:
         return fijas[ruta], {}
@@ -239,6 +261,13 @@ class ManejadorPeticiones(BaseHTTPRequestHandler):
         if self.headers.get("Host", "") not in self.server.hosts_permitidos:
             raise ErrorHttp(403, "Cabecera Host no permitida.")
 
+    def _comprobar_token(self) -> None:
+        """Exige la clave de sesión: sin ella, otro usuario o proceso del mismo equipo
+        podría leer o modificar las evaluaciones a través de 127.0.0.1."""
+        recibido = self.headers.get(CABECERA_TOKEN, "")
+        if not hmac.compare_digest(recibido.encode("utf-8", "replace"), self.server.token.encode("ascii")):
+            raise ErrorHttp(401, MENSAJE_SIN_ACCESO)
+
     def _comprobar_origen(self) -> None:
         origen = self.headers.get("Origin")
         if origen is not None and origen not in self.server.origenes_permitidos:
@@ -310,6 +339,8 @@ class ManejadorPeticiones(BaseHTTPRequestHandler):
             permitidos = _METODOS[nombre]
             if metodo not in permitidos:
                 raise ErrorHttp(405, cabeceras={"Allow": ", ".join(permitidos)})
+            if nombre not in RUTAS_PUBLICAS:
+                self._comprobar_token()
             cuerpo = None
             if metodo in ("POST", "PUT", "DELETE"):
                 self._comprobar_origen()
@@ -357,6 +388,13 @@ class ManejadorPeticiones(BaseHTTPRequestHandler):
 
     def _ruta_controles(self, metodo, parametros, cuerpo) -> None:
         self._enviar(200, self.server.controles_json, TIPO_JSON)
+
+    def _ruta_sesion(self, metodo, parametros, cuerpo) -> None:
+        codigo = cuerpo.get("codigo") if isinstance(cuerpo, dict) else None
+        token = self.server.canjear_codigo(codigo) if isinstance(codigo, str) else None
+        if token is None:
+            raise ErrorHttp(403, MENSAJE_CODIGO_NO_VALIDO)
+        self._enviar_json(200, {"token": token})
 
     def _ruta_info(self, metodo, parametros, cuerpo) -> None:
         self._enviar_json(200, {"version": __version__, "carpeta_datos": str(self.server.almacen.carpeta)})
@@ -424,6 +462,13 @@ class ServidorCiberevaluador(ThreadingHTTPServer):
         super().__init__((HOST, puerto), ManejadorPeticiones)
         puerto_real = self.server_address[1]
         self.puerto = puerto_real
+        # Clave de sesión (aleatoria en cada arranque) y código de un solo uso con el
+        # que el navegador la obtiene. El código viaja en el fragmento (#) del enlace
+        # que se abre al iniciar, que nunca se envía en peticiones HTTP.
+        self.token = secrets.token_urlsafe(32)
+        self.codigo_acceso = secrets.token_urlsafe(24)
+        self._codigo_canjeado = False
+        self._cerrojo_codigo = threading.Lock()
         self.hosts_permitidos = frozenset({f"127.0.0.1:{puerto_real}", f"localhost:{puerto_real}"})
         self.origenes_permitidos = frozenset({f"http://127.0.0.1:{puerto_real}", f"http://localhost:{puerto_real}"})
 
@@ -439,6 +484,22 @@ class ServidorCiberevaluador(ThreadingHTTPServer):
     def url(self) -> str:
         """Dirección de la interfaz web."""
         return f"http://127.0.0.1:{self.puerto}/"
+
+    @property
+    def url_acceso(self) -> str:
+        """Dirección de la interfaz con el código de acceso de un solo uso."""
+        return f"{self.url}#acceso={self.codigo_acceso}"
+
+    def canjear_codigo(self, codigo: str) -> Optional[str]:
+        """Devuelve la clave de sesión si ``codigo`` es el código de acceso y aún no se
+        ha usado; después queda inservible (quien vea el enlace más tarde no gana nada)."""
+        with self._cerrojo_codigo:
+            if self._codigo_canjeado:
+                return None
+            if not hmac.compare_digest(codigo.encode("utf-8", "replace"), self.codigo_acceso.encode("ascii")):
+                return None
+            self._codigo_canjeado = True
+            return self.token
 
 
 def crear_servidor(

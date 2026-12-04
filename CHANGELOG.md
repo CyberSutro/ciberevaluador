@@ -5,6 +5,17 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-04
+
+### Seguridad
+
+- La API local exige ahora una **clave de sesión** aleatoria (cabecera
+  `X-CiberEvaluador-Token`) en todas las rutas `/api/`. Antes, cualquier otro usuario o
+  proceso del mismo equipo podía conectarse a `127.0.0.1` y leer, modificar o borrar las
+  evaluaciones (CWE-306). El navegador obtiene la clave con un código de un solo uso incluido
+  en el enlace que se abre al iniciar (`#acceso=…`).
+- Las exportaciones a Excel y JSON se descargan con `fetch` para enviar la clave.
+
 ## [1.1.0] - 2026-12-04
 
 ### Añadido
@@ -40,5 +51,6 @@ Primera versión pública.
   implementación de la puntuación en Python y en JavaScript.
 - Documentación en español: `README.md`, `AVISO_LEGAL.md`, `CONTRIBUIR.md` y licencia GPLv3.
 
+[1.2.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.2.0
 [1.1.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.1.0
 [1.0.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.0.0

@@ -12,7 +12,7 @@
  * Seguridad (CSP estricta): sin innerHTML, sin estilos ni manejadores en línea.
  */
 
-import { api } from "./api.js";
+import { api, iniciarSesion } from "./api.js";
 import { h, $, reemplazar, ico, pct, num, fecha, hoyISO } from "./dom.js";
 import {
   calcular,
@@ -1152,7 +1152,7 @@ function tarjetaEvaluacion(item) {
       h("a", { href, class: "boton boton-primario boton-sm", "aria-label": `Abrir ${item.nombre || "evaluación"}` }, "Abrir", ico("flecha", "icono icono-sm")),
       h("button", { type: "button", class: "boton-icono", title: "Duplicar", "aria-label": `Duplicar ${item.nombre}`, on: { click: () => duplicarEvaluacion(item) } }, ico("copiar")),
       h("button", { type: "button", class: "boton-icono", title: "Renombrar", "aria-label": `Renombrar ${item.nombre}`, on: { click: () => renombrarEvaluacion(item) } }, ico("lapiz")),
-      h("a", { href: api.urlJson(item.id), download: "", class: "boton-icono", title: "Exportar JSON", "aria-label": `Exportar ${item.nombre} en JSON` }, ico("bajar")),
+      h("button", { type: "button", class: "boton-icono", title: "Exportar JSON", "aria-label": `Exportar ${item.nombre} en JSON`, on: { click: () => descargar(api.urlJson(item.id)) } }, ico("bajar")),
       h("button", { type: "button", class: "boton-icono boton-icono-peligro", title: "Borrar", "aria-label": `Borrar ${item.nombre}`, on: { click: () => borrarEvaluacion(item) } }, ico("papelera"))
     )
   );
@@ -2386,10 +2386,11 @@ async function descargar(url) {
   if (estado.guardado.sucio) {
     toast("Hay cambios sin guardar; la descarga puede no incluirlos.", "error");
   }
-  const a = h("a", { href: url, download: "", class: "visualmente-oculto" });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  try {
+    await api.descargar(url);
+  } catch (e) {
+    toast(e.message || "No se pudo descargar el archivo.", "error");
+  }
 }
 
 /** Construye el informe para impresión (oculto en pantalla). */
@@ -2650,7 +2651,11 @@ function enlazarEventosGlobales() {
   $("btn-exportar-xlsx").addEventListener("click", () => estado.evaluacion && descargar(api.urlExcel(estado.evaluacion.id)));
   $("btn-imprimir").addEventListener("click", imprimir);
 
-  window.addEventListener("hashchange", enrutar);
+  window.addEventListener("hashchange", () => {
+    // Un enlace de acceso pegado en una pestaña ya abierta: se recarga para canjearlo.
+    if (location.hash.startsWith("#acceso=")) location.reload();
+    else if (estado.datos) enrutar();
+  });
   window.addEventListener("beforeprint", construirInforme);
   document.addEventListener("keydown", manejarTeclado);
 
@@ -2672,9 +2677,10 @@ function enlazarEventosGlobales() {
 async function iniciar() {
   enlazarEventosGlobales();
   try {
+    await iniciarSesion();
     estado.datos = await api.controles();
   } catch (e) {
-    mostrarError("No se pudo cargar el catálogo de controles. " + e.message);
+    mostrarError(e.estado === 401 || e.estado === 403 ? e.message : "No se pudo cargar el catálogo de controles. " + e.message);
     return;
   }
   for (const c of estado.datos.controles) estado.controlesPorNumero.set(c.numero, c);
