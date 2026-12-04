@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ciberevaluador"
+dynamic = ["version"]
+description = "Autoevaluación local de madurez en ciberseguridad basada en los CIS Critical Security Controls v8 (herramienta independiente, en español)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Colaboradores de CiberEvaluador" }]
+keywords = ["ciberseguridad", "cis-controls", "autoevaluacion", "madurez", "att&ck", "español"]
+dependencies = ["openpyxl>=3.0"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+]
+
+[project.optional-dependencies]
+pruebas = ["pytest>=7"]
+
+[project.scripts]
+ciberevaluador = "ciberevaluador.__main__:main"
+
+[tool.setuptools]
+packages = ["ciberevaluador"]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = { attr = "ciberevaluador.__version__" }
+
+[tool.setuptools.package-data]
+ciberevaluador = ["data/*.json", "static/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

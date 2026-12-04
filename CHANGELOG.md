@@ -1,0 +1,34 @@
+# Registro de cambios
+
+Todos los cambios relevantes de este proyecto se documentan en este archivo.
+
+El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y el proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
+
+## [1.0.0] - 2026-12-04
+
+Primera versión pública.
+
+### Añadido
+
+- Aplicación local (servidor en `127.0.0.1`) para autoevaluar la madurez de ciberseguridad
+  con base en los **CIS Critical Security Controls v8** (18 controles, 153 salvaguardas).
+- Metodología de puntuación idéntica a la hoja *AuditScripts CIS Controls Initial Assessment
+  Tool v8.0a*: cuatro dimensiones por salvaguarda (política, implementación, automatización
+  y reporte), puntajes por control, Grupos de Implementación IG1/IG2/IG3, cinco niveles de
+  madurez (escala 0–5) y cobertura preventiva/detectiva frente a 11 tácticas de MITRE ATT&CK®.
+- Interfaz web en español (HTML, CSS y JavaScript sin dependencias ni CDN), con modo
+  claro/oscuro, panel con gráficos SVG propios, filtros (IG, función NIST CSF, texto,
+  pendientes), notas por salvaguarda y autoguardado.
+- Gestión de varias evaluaciones: crear, abrir, duplicar, renombrar, borrar e importar.
+- Exportación a JSON, a Excel (`.xlsx`, con hojas de resumen, por control y de créditos)
+  e impresión/PDF.
+- Línea de comandos `ciberevaluador` con las opciones `--puerto`, `--no-navegador`,
+  `--datos` y `--version`; también ejecutable como `python -m ciberevaluador`.
+- Medidas de seguridad del servidor local: validación de `Host` y `Origin`, validación de
+  identificadores, límite de tamaño de petición, escritura atómica y cabeceras CSP estrictas.
+- Pruebas automatizadas con `pytest`, incluida la comprobación de paridad entre la
+  implementación de la puntuación en Python y en JavaScript.
+- Documentación en español: `README.md`, `AVISO_LEGAL.md`, `CONTRIBUIR.md` y licencia GPLv3.
+
+[1.0.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.0.0

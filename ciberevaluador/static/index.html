@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Autoevaluación local de madurez de ciberseguridad basada en los CIS Critical Security Controls v8.">
+  <title>CiberEvaluador</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+  <script src="/static/js/tema.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra-superior" role="banner">
+    <button id="btn-menu" class="boton-icono boton-menu" type="button" aria-controls="lateral" aria-expanded="false" aria-label="Mostrar u ocultar la lista de controles" data-icono="menu" hidden></button>
+    <a class="marca" href="#/" aria-label="CiberEvaluador, ir a la lista de evaluaciones">
+      <img src="/static/img/favicon.svg" alt="" width="30" height="30">
+      <span class="marca-nombre">CiberEvaluador</span>
+    </a>
+    <span id="titulo-evaluacion" class="titulo-evaluacion" hidden></span>
+
+    <div class="acciones-superiores">
+      <button id="estado-guardado" class="estado-guardado" type="button" data-estado="guardado" hidden>
+        <span class="estado-punto" aria-hidden="true"></span>
+        <span id="estado-guardado-texto" role="status" aria-live="polite">Guardado</span>
+      </button>
+      <div id="acciones-evaluacion" class="grupo-botones" role="group" aria-label="Acciones de la evaluación" hidden>
+        <div class="menu" id="menu-exportar">
+          <button id="btn-exportar" class="boton boton-secundario" type="button" aria-label="Exportar" data-icono="bajar" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-exportar-lista" title="Exportar la evaluación"><span class="texto-boton">Exportar</span></button>
+          <div id="menu-exportar-lista" class="menu-lista" role="menu" aria-labelledby="btn-exportar" hidden>
+            <button id="btn-exportar-xlsx" class="menu-opcion" type="button" role="menuitem" data-icono="tabla"><span class="menu-opcion-texto"><span>Excel (.xlsx)</span><small>Informe con tablas y gráficos</small></span></button>
+            <button id="btn-exportar-json" class="menu-opcion" type="button" role="menuitem" data-icono="json"><span class="menu-opcion-texto"><span>JSON</span><small>Copia de seguridad para reimportar</small></span></button>
+          </div>
+        </div>
+        <button id="btn-imprimir" class="boton boton-secundario" type="button" aria-label="Imprimir" data-icono="imprimir" title="Imprimir o guardar como PDF"><span class="texto-boton">Imprimir</span></button>
+      </div>
+      <a id="enlace-instrucciones" class="boton boton-fantasma boton-instrucciones" href="#/instrucciones" aria-label="Instrucciones" data-icono="libro" title="Instrucciones y definición de los campos"><span class="texto-boton">Instrucciones</span></a>
+      <button id="btn-atajos" class="boton-icono" type="button" data-icono="teclado" aria-label="Atajos de teclado" title="Atajos de teclado (?)"></button>
+      <button id="btn-tema" class="boton-icono" type="button" data-icono="auto" aria-label="Cambiar tema" title="Cambiar tema"></button>
+      <a id="enlace-acerca" class="boton-icono" href="#/acerca" data-icono="info" aria-label="Acerca de, créditos y licencias" title="Acerca de / Créditos y licencias"></a>
+    </div>
+    <div id="progreso-global" class="progreso-global" role="progressbar" aria-label="Progreso de la evaluación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="progreso-global-relleno"></span></div>
+  </header>
+
+  <div class="contenedor">
+    <div id="velo" class="velo" hidden></div>
+    <nav id="lateral" class="lateral" aria-label="Controles de la evaluación" hidden></nav>
+    <main id="contenido" class="contenido" tabindex="-1">
+      <div class="cargando" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Cargando…</span>
+      </div>
+      <noscript>
+        <p class="aviso">CiberEvaluador necesita JavaScript activado para funcionar.</p>
+      </noscript>
+    </main>
+  </div>
+
+  <footer class="pie" role="contentinfo">
+    <p>
+      <span>Herramienta independiente. No está afiliada ni respaldada por el Center for Internet Security® ni por AuditScripts.</span>
+      <a href="#/acerca">Créditos y licencias</a>
+    </p>
+    <p class="pie-secundario">
+      Salvaguardas y títulos de control: <span lang="en">CIS Critical Security Controls® v8</span> © Center for Internet Security (CC BY-NC-ND 4.0).
+      Metodología: AuditScripts (CC BY-SA 4.0). MITRE ATT&amp;CK® es marca de The MITRE Corporation.
+    </p>
+  </footer>
+
+  <!-- Informe imprimible: se genera con JavaScript antes de imprimir. -->
+  <div id="informe" class="informe" aria-hidden="true"></div>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

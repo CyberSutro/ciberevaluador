@@ -1,0 +1,85 @@
+# ---------------------------------------------------------------
+# .gitignore de CiberEvaluador
+# ---------------------------------------------------------------
+
+# --- Python: bytecode y cachés ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# --- Empaquetado, wheels y builds ---
+build/
+dist/
+sdist/
+wheels/
+*.whl
+*.egg
+*.egg-info/
+.eggs/
+develop-eggs/
+downloads/
+pip-wheel-metadata/
+share/python-wheels/
+MANIFEST
+.installed.cfg
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Entornos virtuales ---
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# --- Pruebas y cobertura (pytest, coverage, tox) ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.tox/
+.nox/
+.cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# --- Node (solo se usa para la prueba de paridad JS) ---
+node_modules/
+npm-debug.log*
+
+# --- IDEs y editores ---
+.vscode/
+.idea/
+*.iml
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Evaluaciones y exportaciones locales (pueden contener datos sensibles) ---
+# Las evaluaciones reales se guardan fuera del repositorio
+# (%APPDATA%\ciberevaluador o ~/.ciberevaluador), pero por si se usa --datos
+# dentro de la carpeta del proyecto o se exportan informes aquí:
+evaluaciones/
+.ciberevaluador/
+datos_locales/
+exportaciones/
+*.xlsx
+*.xlsm
+~$*.xlsx
+*.tmp
