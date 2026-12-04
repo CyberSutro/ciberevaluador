@@ -1,6 +1,6 @@
 # CiberEvaluador
 
-`versión 1.2.0` · `Python 3.9+` · `licencia GPL-3.0-or-later` · `en español` · `100 % local`
+`versión 1.2.1` · `Python 3.9+` · `licencia GPL-3.0-or-later` · `en español` · `100 % local`
 
 Aplicación local para **autoevaluar la madurez de ciberseguridad** de una organización con
 base en los **CIS Critical Security Controls® v8**. Reproduce con exactitud la metodología de

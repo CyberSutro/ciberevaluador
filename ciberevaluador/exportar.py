@@ -295,8 +295,17 @@ def _colorear_respuesta(celda, indice: Optional[int]) -> None:
         celda.font = _FUENTE_RESPUESTA
 
 
+def _sin_superponer(titulo) -> None:
+    """Marca un título como no superpuesto: Excel lo superpone si falta ``overlay``."""
+    if titulo is not None:
+        titulo.overlay = False
+
+
 def _titulo_grafico(grafico, titulo: str, alto: float = 7.5, ancho: float = 16.0) -> None:
     grafico.title = titulo
+    _sin_superponer(grafico.title)
+    if grafico.legend is not None:
+        grafico.legend.overlay = False
     grafico.height = alto
     grafico.width = ancho
 
@@ -344,6 +353,9 @@ def _grafico_barras(hoja, titulo: str, col_valores: int, col_categorias: int, fi
     grafico.y_axis.number_format = formato
     grafico.y_axis.title = titulo_y
     grafico.x_axis.title = titulo_x
+    _sin_superponer(grafico.y_axis.title)
+    _sin_superponer(grafico.x_axis.title)
+    grafico.x_axis.axPos = "b"
     grafico.y_axis.delete = False
     grafico.x_axis.delete = False
     grafico.legend = None

@@ -5,6 +5,14 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-04
+
+### Corregido
+
+- Gráficos del Excel exportado al abrirlo en Microsoft Excel: los títulos de los ejes y la
+  leyenda del anillo se dibujaban encima del gráfico y el eje de categorías se colocaba a la
+  izquierda. Ahora llevan `overlay=0` y el eje va abajo (comprobado en Microsoft Excel).
+
 ## [1.2.0] - 2026-12-04
 
 ### Seguridad
@@ -51,6 +59,7 @@ Primera versión pública.
   implementación de la puntuación en Python y en JavaScript.
 - Documentación en español: `README.md`, `AVISO_LEGAL.md`, `CONTRIBUIR.md` y licencia GPLv3.
 
+[1.2.1]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.2.1
 [1.2.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.2.0
 [1.1.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.1.0
 [1.0.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.0.0

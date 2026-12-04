@@ -196,6 +196,22 @@ def test_graficos_nativos(libro):
         assert [type(g).__name__ for g in graficos] == ["DoughnutChart"]
 
 
+def test_graficos_sin_titulos_ni_leyenda_superpuestos(datos_sesion, evaluacion):
+    """Excel superpone títulos y leyenda al gráfico si el XML no lleva overlay=0."""
+    import re
+    import zipfile
+
+    contenido = exportar.exportar_excel(datos_sesion, evaluacion)
+    with zipfile.ZipFile(io.BytesIO(contenido)) as zf:
+        graficos = [zf.read(n).decode("utf-8") for n in zf.namelist() if n.startswith("xl/charts/chart")]
+    assert len(graficos) == 21
+    for xml in graficos:
+        for bloque in re.findall(r"<title>.*?</title>|<legend>.*?</legend>", xml):
+            assert '<overlay val="0"' in bloque
+        for eje in re.findall(r"<catAx>.*?</catAx>", xml):
+            assert '<axPos val="b"' in eje
+
+
 def test_grafico_implementacion_por_control_usa_implementado(datos_sesion, evaluacion):
     libro = exportar.libro_excel(datos_sesion, evaluacion)
     resumen = libro["Resumen"]
