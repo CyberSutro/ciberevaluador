@@ -138,7 +138,8 @@ DEFINICIONES_CAMPOS = (
      "documentación de los CIS Controls."),
     ("Detalle del control CIS", "CIS Control Detail",
      "Texto de la salvaguarda tal como lo define la documentación de los CIS Controls. Se muestra en "
-     "inglés, sin modificar (licencia CC BY-NC-ND 4.0)."),
+     "inglés, sin modificar (licencia CC BY-NC-ND 4.0), junto con un resumen orientativo en español "
+     "redactado por CiberEvaluador (no es una traducción oficial)."),
     ("Función NIST CSF", "NIST CSF",
      "Función del NIST Cybersecurity Framework a la que corresponde la salvaguarda (Identificar, "
      "Proteger, Detectar, Responder o Recuperar). NIST define estas funciones en el CSF y actúan como "
@@ -576,9 +577,11 @@ def _hoja_instrucciones(libro: Workbook) -> None:
 def _hoja_control(libro: Workbook, control, evaluacion, resultado) -> None:
     numero = control["numero"]
     hoja = libro.create_sheet(f"Control {numero:02d}")
-    _anchos(hoja, (10, 70, 14, 12, 30, 24, 28, 28, 28, 40, 10, 12, 12, 12, 12))
+    _anchos(hoja, (10, 70, 14, 12, 30, 24, 28, 28, 28, 40, 10, 12, 12, 12, 12, 60))
     titulo = _escribir(hoja, 1, 1, f"Control {numero}: {control['titulo']}")
     titulo.font = _FUENTE_TITULO
+    if control.get("resumen_es"):
+        _escribir(hoja, 1, 3, control["resumen_es"]).font = Font(italic=True)
     c = resultado["controles"][str(numero)]
     _escribir(hoja, 2, 1, "Riesgo cubierto")
     _escribir(hoja, 2, 3, _o_sin_datos(c["total"]), _PORCENTAJE)
@@ -632,6 +635,7 @@ def _hoja_control(libro: Workbook, control, evaluacion, resultado) -> None:
             "Notas",
             "Revisada",
             *(f"Puntaje {NOMBRES_CORTOS[d]} (0–1)" for d in puntuacion.DIMENSIONES),
+            "Resumen en español (orientativo, no es traducción oficial)",
         ),
     )
     hoja.freeze_panes = f"A{fila_cabecera + 1}"
@@ -661,8 +665,9 @@ def _hoja_control(libro: Workbook, control, evaluacion, resultado) -> None:
                 notas if isinstance(notas, str) else "",
                 "Sí" if respuesta.get("revisada") is True else "No",
                 *(puntuacion.NO_APLICA if i is None else i * 0.25 for i in indices),
+                salvaguarda.get("resumen_es", ""),
             ),
-            (None,) * 11 + (_DECIMAL,) * 4,
+            (None,) * 11 + (_DECIMAL,) * 4 + (None,),
             ajustar=True,
         )
         for desplazamiento, indice in enumerate(indices):
@@ -691,7 +696,8 @@ def _hoja_creditos(libro: Workbook) -> None:
         "Internet Security, Inc.",
         "MITRE ATT&CK® es una marca registrada de The MITRE Corporation.",
         "El texto de los controles y salvaguardas de CIS se reproduce en inglés, sin modificaciones, "
-        "bajo CC BY-NC-ND 4.0, solo para uso no comercial.",
+        "bajo CC BY-NC-ND 4.0, solo para uso no comercial. Los resúmenes en español son orientativos, "
+        "redactados por CiberEvaluador con sus propias palabras; no son una traducción oficial de CIS.",
         "La metodología de AuditScripts se ha traducido y adaptado; el material derivado se distribuye "
         "bajo CC BY-SA 4.0.",
         f"Generado con CiberEvaluador {__version__}.",

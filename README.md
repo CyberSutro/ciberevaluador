@@ -1,6 +1,6 @@
 # CiberEvaluador
 
-`versión 1.0.0` · `Python 3.9+` · `licencia GPL-3.0-or-later` · `en español` · `100 % local`
+`versión 1.1.0` · `Python 3.9+` · `licencia GPL-3.0-or-later` · `en español` · `100 % local`
 
 Aplicación local para **autoevaluar la madurez de ciberseguridad** de una organización con
 base en los **CIS Critical Security Controls® v8**. Reproduce con exactitud la metodología de
@@ -46,7 +46,8 @@ Se instala con un solo comando, se ejecuta en tu equipo y **no envía ningún da
 ## Características
 
 - **18 controles y 153 salvaguardas** de los CIS Controls v8, con el texto original en inglés
-  sin modificar, tal como exige su licencia.
+  sin modificar, tal como exige su licencia, y junto a cada uno un **resumen orientativo en
+  español** redactado por el proyecto (no es una traducción oficial).
 - **Cuatro dimensiones por salvaguarda**: política definida, control implementado,
   automatizado o forzado técnicamente y reportado al negocio (con «No aplica» donde
   corresponde).

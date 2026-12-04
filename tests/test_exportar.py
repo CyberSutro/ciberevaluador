@@ -260,3 +260,26 @@ def test_textos_de_instrucciones_iguales_en_la_interfaz():
         assert f'"{campo}"' in js and f'"{original}"' in js and definicion in js
     for color in exportar.COLORES_RESPUESTA:
         assert f"#{color}" in js
+
+
+def test_resumenes_es_completos_y_separados_del_texto_cis():
+    """Cada control y salvaguarda tiene su resumen propio en español, sin tocar el texto CIS."""
+    import json
+    from ciberevaluador import servidor
+
+    datos = servidor.cargar_controles()
+    with open(servidor.RUTA_CONTROLES, encoding="utf-8") as archivo:
+        original = json.load(archivo)
+    assert len(datos["controles"]) == 18
+    for control, control_orig in zip(datos["controles"], original["controles"]):
+        assert control["resumen_es"].strip()
+        assert control["titulo"] == control_orig["titulo"]
+        for sg, sg_orig in zip(control["salvaguardas"], control_orig["salvaguardas"]):
+            assert sg["resumen_es"].strip(), sg["id"]
+            assert sg["texto"] == sg_orig["texto"]
+            assert sg["resumen_es"] != sg["texto"]
+    with open(servidor.RUTA_RESUMENES, encoding="utf-8") as archivo:
+        resumenes = json.load(archivo)
+    ids = {sg["id"] for c in original["controles"] for sg in c["salvaguardas"]}
+    assert set(resumenes["salvaguardas"]) == ids  # ni faltan ni sobran
+    assert set(resumenes["controles"]) == {str(n) for n in range(1, 19)}

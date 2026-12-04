@@ -5,6 +5,15 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-04
+
+### Añadido
+
+- Resumen orientativo en español, redactado por el proyecto, para cada uno de los 18 controles
+  y las 153 salvaguardas. Se muestra en la vista de cada control, en la búsqueda, en el
+  informe/PDF y en una columna nueva del Excel exportado. El texto original de CIS se sigue
+  mostrando completo, en inglés y sin cambios (licencia CC BY-NC-ND 4.0).
+
 ## [1.0.0] - 2026-12-04
 
 Primera versión pública.
@@ -31,4 +40,5 @@ Primera versión pública.
   implementación de la puntuación en Python y en JavaScript.
 - Documentación en español: `README.md`, `AVISO_LEGAL.md`, `CONTRIBUIR.md` y licencia GPLv3.
 
+[1.1.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.1.0
 [1.0.0]: https://github.com/CyberSutro/ciberevaluador/releases/tag/v1.0.0

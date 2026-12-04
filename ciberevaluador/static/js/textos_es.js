@@ -156,7 +156,7 @@ export const DEFINICIONES_CAMPOS = {
   texto: {
     campo: "Detalle del control CIS",
     original: "CIS Control Detail",
-    definicion: "Texto de la salvaguarda tal como lo define la documentación de los CIS Controls. Se muestra en inglés, sin modificar (licencia CC BY-NC-ND 4.0).",
+    definicion: "Texto de la salvaguarda tal como lo define la documentación de los CIS Controls. Se muestra en inglés, sin modificar (licencia CC BY-NC-ND 4.0), junto con un resumen orientativo en español redactado por CiberEvaluador (no es una traducción oficial).",
   },
   nist: {
     campo: "Función NIST CSF",

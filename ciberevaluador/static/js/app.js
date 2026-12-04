@@ -1577,7 +1577,8 @@ function vistaSalvaguardas(numero) {
         "div",
         {},
         h("p", { class: "antetitulo" }, `Control ${control.numero} de ${total}`),
-        h("h1", { lang: "en" }, control.titulo)
+        h("h1", { lang: "en" }, control.titulo),
+        control.resumen_es ? h("p", { class: "control-resumen" }, control.resumen_es) : null
       ),
       h(
         "nav",
@@ -1811,7 +1812,7 @@ function cumpleFiltros(sg, control) {
   if (q) {
     const r = respuestaDe(sg.id);
     const pajar = normalizar(
-      [sg.id, sg.texto, sg.sensor, traducirSensor(sg.sensor), traducirNist(sg.nist_csf), control.titulo, r && r.notas].join(" ")
+      [sg.id, sg.texto, sg.resumen_es, control.resumen_es, sg.sensor, traducirSensor(sg.sensor), traducirNist(sg.nist_csf), control.titulo, r && r.notas].join(" ")
     );
     if (!q.split(/\s+/).every((p) => pajar.includes(p))) return false;
   }
@@ -1967,7 +1968,15 @@ function tarjetaSalvaguarda(sg, control) {
       h("div", { class: "sg-chips" }, sg.ig.map(chipIg), ayuda("ig"), chipNist(sg.nist_csf), ayuda("nist")),
       puntuacion
     ),
-    h("p", { class: "sg-texto", lang: "en" }, sg.texto),
+    sg.resumen_es
+      ? h("p", { class: "sg-resumen" }, h("span", { class: "sg-etiqueta-idioma" }, "Resumen en español"), sg.resumen_es)
+      : null,
+    h(
+      "p",
+      { class: sg.resumen_es ? "sg-texto sg-texto-original" : "sg-texto" },
+      sg.resumen_es ? h("span", { class: "sg-etiqueta-idioma" }, "Texto original CIS (inglés)") : null,
+      h("span", { lang: "en" }, sg.texto)
+    ),
     h(
       "p",
       { class: "sg-sensor" },
@@ -2010,7 +2019,7 @@ async function vistaAcerca() {
       "Texto de las salvaguardas y títulos de los 18 controles",
       "Center for Internet Security® (CIS Critical Security Controls® v8)",
       enlace("https://creativecommons.org/licenses/by-nc-nd/4.0/", "CC BY-NC-ND 4.0"),
-      "Se muestran tal cual, en inglés, sin modificar ni traducir. Uso no comercial.",
+      "Se muestran tal cual, en inglés, sin modificar ni traducir. Uso no comercial. Los resúmenes en español que los acompañan son orientativos, redactados por CiberEvaluador; no son una traducción oficial.",
     ],
     [
       "Metodología, escalas, «Sensor o línea base», niveles de madurez y mapeo ATT&CK",
@@ -2522,13 +2531,14 @@ function construirInforme() {
     "section",
     { class: "informe-seccion informe-anexo" },
     h("h2", {}, "Anexo: respuestas por salvaguarda"),
-    h("p", { class: "nota" }, "Texto de las salvaguardas reproducido sin modificar (CIS Controls v8, en inglés). Entre paréntesis, el puntaje 0–1 de cada respuesta."),
+    h("p", { class: "nota" }, "Texto de las salvaguardas reproducido sin modificar (CIS Controls v8, en inglés), acompañado de un resumen orientativo en español redactado por CiberEvaluador (no es una traducción oficial). Entre paréntesis, el puntaje 0–1 de cada respuesta."),
     estado.datos.controles.map((c) => {
       const rc = r.controles[String(c.numero)];
       return h(
         "div",
         { class: "informe-control" },
         h("h3", {}, `Control ${c.numero}: `, h("span", { lang: "en" }, c.titulo)),
+        c.resumen_es ? h("p", { class: "informe-resumen-control" }, c.resumen_es) : null,
         h("p", { class: "nota" }, `Riesgo cubierto ${pct(rc.total)} · Riesgo aceptado ${pct(riesgoAceptado(rc.total))} · IG1 ${pct(rc.ig["1"])} · IG2 ${pct(rc.ig["2"])} · IG3 ${pct(rc.ig["3"])}`),
         h(
           "table",
@@ -2543,7 +2553,12 @@ function construirInforme() {
                 "tr",
                 {},
                 h("th", { scope: "row" }, sg.id + (resp && resp.revisada ? " ✓" : "")),
-                h("td", { lang: "en", class: "celda-texto" }, sg.texto),
+                h(
+                  "td",
+                  { class: "celda-texto" },
+                  sg.resumen_es ? h("span", { class: "anexo-resumen" }, sg.resumen_es) : null,
+                  h("span", { lang: "en", class: sg.resumen_es ? "anexo-original" : null }, sg.texto)
+                ),
                 h("td", {}, sg.ig.map((g) => "IG" + g).join(" ")),
                 DIMENSIONES.map((d) => textoRespuesta(sg, resp, d)),
                 h("td", { class: "celda-texto" }, (resp && resp.notas) || "")

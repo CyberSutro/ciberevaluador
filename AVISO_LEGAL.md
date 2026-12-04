@@ -35,6 +35,11 @@ una de las 153 salvaguardas (*safeguards*), almacenados en
   (presentación en pantalla, tablas o celdas), permitidos expresamente por la sección 2(a)(4)
   de la licencia. Las traducciones que acompañan a la interfaz (etiquetas, escalas, funciones
   NIST, sensores) no traducen ni sustituyen el texto de CIS.
+- **Resúmenes en español:** junto a cada control y salvaguarda se muestra un breve resumen
+  orientativo **redactado por CiberEvaluador con sus propias palabras** (archivo
+  `ciberevaluador/data/resumenes_es.json`, bajo GPLv3). No es una traducción del texto de CIS,
+  no lo reemplaza y se presenta siempre separado y rotulado; el texto de referencia para
+  evaluar es el original en inglés, que se muestra completo y sin cambios al lado.
 - **No comercial (NC):** este material solo puede usarse con fines **no comerciales**. Esta
   restricción acompaña al texto de CIS en cualquier redistribución de CiberEvaluador, con
   independencia de que el código se publique bajo GPLv3 (ver la sección 5).

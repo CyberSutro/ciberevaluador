@@ -35,6 +35,7 @@ CARPETA_STATIC = RAIZ_PAQUETE / "static"
 
 #: Catálogo de controles CIS v8.
 RUTA_CONTROLES = RAIZ_PAQUETE / "data" / "controles_v8.json"
+RUTA_RESUMENES = RAIZ_PAQUETE / "data" / "resumenes_es.json"
 
 #: Dirección en la que escucha el servidor (nunca se expone a la red).
 HOST = "127.0.0.1"
@@ -118,10 +119,25 @@ class ErrorHttp(Exception):
         self.cabeceras = cabeceras or {}
 
 
-def cargar_controles(ruta: Path = RUTA_CONTROLES) -> Dict[str, Any]:
-    """Carga el catálogo de controles CIS v8."""
+def cargar_controles(ruta: Path = RUTA_CONTROLES, ruta_resumenes: Path = RUTA_RESUMENES) -> Dict[str, Any]:
+    """Carga el catálogo de controles CIS v8 y le añade los resúmenes propios en español
+    (``resumen_es`` en controles y salvaguardas). El texto original de CIS no se modifica."""
     with open(ruta, encoding="utf-8") as archivo:
-        return json.load(archivo)
+        datos = json.load(archivo)
+    try:
+        with open(ruta_resumenes, encoding="utf-8") as archivo:
+            resumenes = json.load(archivo)
+    except FileNotFoundError:
+        return datos
+    for control in datos.get("controles", []):
+        resumen = resumenes.get("controles", {}).get(str(control.get("numero")))
+        if resumen:
+            control["resumen_es"] = resumen
+        for salvaguarda in control.get("salvaguardas", []):
+            resumen = resumenes.get("salvaguardas", {}).get(salvaguarda.get("id"))
+            if resumen:
+                salvaguarda["resumen_es"] = resumen
+    return datos
 
 
 def _resolver_ruta(ruta: str) -> Tuple[Optional[str], Dict[str, str]]:

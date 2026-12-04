@@ -4691,3 +4691,55 @@ textarea:focus-visible {
     font-style: italic;
   }
 }
+
+/* ---------- Resúmenes orientativos en español (no son traducción oficial) ---------- */
+.sg-resumen {
+  margin-top: var(--e-3, 12px);
+  max-width: 92ch;
+  font-size: var(--t-base, 1rem);
+  line-height: 1.6;
+  color: var(--texto);
+}
+
+.sg-texto.sg-texto-original {
+  margin-top: 8px;
+  max-width: 92ch;
+  padding-left: 12px;
+  border-left: 3px solid var(--borde-fuerte);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--texto-2);
+}
+
+.sg-etiqueta-idioma {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+}
+
+.control-resumen {
+  margin-top: 6px;
+  max-width: 80ch;
+  font-size: 1.05rem;
+  color: var(--texto-2);
+}
+
+.informe-resumen-control {
+  margin: 2px 0 6px;
+  font-style: italic;
+}
+
+.anexo-resumen {
+  display: block;
+  font-weight: 600;
+}
+
+.anexo-original {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.8;
+}
