@@ -60,7 +60,7 @@ Se instala con un solo comando, se ejecuta en tu equipo y **no envía ningún da
   «Revisada» por salvaguarda.
 - **Varias evaluaciones**: crear, abrir, duplicar, renombrar, borrar e importar.
 - **Autoguardado** con indicador de estado.
-- **Exportación** a JSON, a **Excel (.xlsx)** y a PDF (impresión con informe legible).
+- **Exportación** a JSON, a **Excel (.xlsx)** y a **PDF** (descarga directa del informe), además de impresión.
 - Modo **claro / oscuro**, diseño adaptable y navegación con teclado.
 - Funciona **sin conexión**: sin CDN, sin *frameworks*, sin telemetría.
 

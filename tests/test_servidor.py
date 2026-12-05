@@ -489,3 +489,12 @@ def test_cierre_de_conexion_del_navegador_no_ensucia_la_consola(servidor_prueba,
     except ValueError:
         servidor_prueba.handle_error(None, ("127.0.0.1", 1))
     assert "fallo real" in capsys.readouterr().err
+
+def test_exportar_pdf(cliente):
+    e = _crear(cliente, {"nombre": "Informe Ñandú", "respuestas": {"1.1": {"politica": 4, "revisada": True}}})
+    estado, cab, cuerpo = cliente.peticion("GET", f"{API_EVAL}/{e['id']}/exportar.pdf")
+    assert estado == 200
+    assert cab["Content-Type"] == servidor.TIPO_PDF
+    assert cab["Content-Disposition"].startswith("attachment;")
+    assert ".pdf" in cab["Content-Disposition"]
+    assert cuerpo.startswith(b"%PDF-1.4") and cuerpo.rstrip().endswith(b"%%EOF")

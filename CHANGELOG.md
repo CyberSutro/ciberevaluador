@@ -5,6 +5,15 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-05
+
+### Añadido
+
+- Botón **Descargar PDF** en la barra superior (y opción «PDF (.pdf)» en el menú Exportar):
+  descarga directamente el informe completo en PDF, sin pasar por el cuadro de impresión del
+  navegador. El PDF se genera en el servidor local solo con la librería estándar de Python
+  (portada, resumen, gráficos, resultados por control, ATT&CK, anexo de respuestas y créditos).
+
 ## [1.2.2] - 2026-12-05
 
 ### Corregido

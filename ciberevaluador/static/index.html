@@ -31,11 +31,13 @@
         <div class="menu" id="menu-exportar">
           <button id="btn-exportar" class="boton boton-secundario" type="button" aria-label="Exportar" data-icono="bajar" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-exportar-lista" title="Exportar la evaluación"><span class="texto-boton">Exportar</span></button>
           <div id="menu-exportar-lista" class="menu-lista" role="menu" aria-labelledby="btn-exportar" hidden>
+            <button id="btn-exportar-pdf" class="menu-opcion" type="button" role="menuitem" data-icono="pdf"><span class="menu-opcion-texto"><span>PDF (.pdf)</span><small>Informe completo listo para compartir</small></span></button>
             <button id="btn-exportar-xlsx" class="menu-opcion" type="button" role="menuitem" data-icono="tabla"><span class="menu-opcion-texto"><span>Excel (.xlsx)</span><small>Informe con tablas y gráficos</small></span></button>
             <button id="btn-exportar-json" class="menu-opcion" type="button" role="menuitem" data-icono="json"><span class="menu-opcion-texto"><span>JSON</span><small>Copia de seguridad para reimportar</small></span></button>
           </div>
         </div>
-        <button id="btn-imprimir" class="boton boton-secundario" type="button" aria-label="Imprimir" data-icono="imprimir" title="Imprimir o guardar como PDF"><span class="texto-boton">Imprimir</span></button>
+        <button id="btn-descargar-pdf" class="boton boton-secundario" type="button" aria-label="Descargar PDF" data-icono="pdf" title="Descargar el informe en PDF"><span class="texto-boton">Descargar PDF</span></button>
+        <button id="btn-imprimir" class="boton boton-secundario" type="button" aria-label="Imprimir" data-icono="imprimir" title="Imprimir el informe"><span class="texto-boton">Imprimir</span></button>
       </div>
       <a id="enlace-instrucciones" class="boton boton-fantasma boton-instrucciones" href="#/instrucciones" aria-label="Instrucciones" data-icono="libro" title="Instrucciones y definición de los campos"><span class="texto-boton">Instrucciones</span></a>
       <button id="btn-atajos" class="boton-icono" type="button" data-icono="teclado" aria-label="Atajos de teclado" title="Atajos de teclado (?)"></button>

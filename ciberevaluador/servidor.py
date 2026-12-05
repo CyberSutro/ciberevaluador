@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import quote, unquote, urlsplit
 
-from . import __version__, almacen, exportar
+from . import __version__, almacen, exportar, exportar_pdf
 
 #: Carpeta del paquete.
 RAIZ_PAQUETE = Path(__file__).resolve().parent
@@ -94,6 +94,7 @@ TIPOS_MIME = {
 
 TIPO_JSON = "application/json; charset=utf-8"
 TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+TIPO_PDF = "application/pdf"
 
 #: Mensajes de error en español para los códigos HTTP habituales.
 MENSAJES = {
@@ -114,7 +115,7 @@ MENSAJES = {
 }
 
 _RUTA_EVALUACION = re.compile(r"^/api/evaluaciones/([^/]+)$")
-_RUTA_EXPORTAR = re.compile(r"^/api/evaluaciones/([^/]+)/exportar\.(xlsx|json)$")
+_RUTA_EXPORTAR = re.compile(r"^/api/evaluaciones/([^/]+)/exportar\.(xlsx|json|pdf)$")
 
 #: Métodos permitidos en cada ruta.
 _METODOS = {
@@ -432,6 +433,9 @@ class ManejadorPeticiones(BaseHTTPRequestHandler):
         if formato == "xlsx":
             contenido = exportar.exportar_excel(self.server.controles, evaluacion)
             tipo = TIPO_XLSX
+        elif formato == "pdf":
+            contenido = exportar_pdf.exportar_pdf(self.server.controles, evaluacion)
+            tipo = TIPO_PDF
         else:
             contenido = json.dumps(evaluacion, ensure_ascii=False, indent=2).encode("utf-8")
             tipo = TIPO_JSON

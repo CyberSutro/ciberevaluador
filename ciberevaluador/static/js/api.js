@@ -181,5 +181,6 @@ export const api = {
   importar: (evaluacion) => peticion("POST", "/api/importar", evaluacion),
   urlExcel: (id) => rutaEvaluacion(id) + "/exportar.xlsx",
   urlJson: (id) => rutaEvaluacion(id) + "/exportar.json",
+  urlPdf: (id) => rutaEvaluacion(id) + "/exportar.pdf",
   descargar: descargarArchivo,
 };

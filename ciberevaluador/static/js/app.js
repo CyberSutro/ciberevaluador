@@ -2212,7 +2212,7 @@ function vistaInstrucciones() {
           h("li", {}, "Elige la opción que mejor describa la situación actual. Por defecto todas valen 0 («Sin política», «No implementado»…), igual que la hoja original."),
           h("li", {}, "Las dimensiones marcadas «No aplica» no se pueden editar y se excluyen de todos los promedios."),
           h("li", {}, "El panel calcula automáticamente la madurez (0–5), los grupos de implementación, la implementación por control y la cobertura frente a MITRE ATT&CK®."),
-          h("li", {}, "Los cambios se guardan solos. Puedes exportar a Excel (con gráficos), a JSON o imprimir un informe.")
+          h("li", {}, "Los cambios se guardan solos. Puedes exportar a PDF, a Excel (con gráficos), a JSON o imprimir un informe.")
         ),
         h("p", { class: "nota" }, "Junto a cada campo verás un botón «?» con su definición breve.")
       ),
@@ -2649,6 +2649,9 @@ function enlazarEventosGlobales() {
   });
   $("btn-exportar-json").addEventListener("click", () => estado.evaluacion && descargar(api.urlJson(estado.evaluacion.id)));
   $("btn-exportar-xlsx").addEventListener("click", () => estado.evaluacion && descargar(api.urlExcel(estado.evaluacion.id)));
+  const descargarPdf = () => estado.evaluacion && descargar(api.urlPdf(estado.evaluacion.id));
+  $("btn-exportar-pdf").addEventListener("click", descargarPdf);
+  $("btn-descargar-pdf").addEventListener("click", descargarPdf);
   $("btn-imprimir").addEventListener("click", imprimir);
 
   window.addEventListener("hashchange", () => {

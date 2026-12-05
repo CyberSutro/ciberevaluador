@@ -210,7 +210,7 @@ ciberevaluador/                 (raíz del repo)
     Resumen del control arriba (riesgo cubierto/aceptado, IG del control).
   - Filtros: por IG (Todas / IG1 / IG2 / IG3), por función NIST, búsqueda de texto, "solo pendientes".
   - Autoguardado (debounce ~600 ms) vía PUT, con indicador "Guardado / Guardando… / Error".
-  - Exportar: JSON, Excel (.xlsx), imprimir/PDF (hoja de estilos `@media print` con un informe legible).
+  - Exportar: JSON, Excel (.xlsx), PDF (`GET /api/evaluaciones/{id}/exportar.pdf`, generado en el servidor) e imprimir (hoja de estilos `@media print` con un informe legible).
   - Navegación con teclado y accesibilidad (labels, roles, contraste AA, foco visible).
 - Sección "Acerca de / Créditos y licencias" con las atribuciones del punto 1 y enlaces a
   https://www.cisecurity.org/controls , https://www.auditscripts.com/ , https://attack.mitre.org/ ,

@@ -133,6 +133,7 @@ export const ICONOS = {
   alerta: ["M12 3l10 18H2z", "M12 10v5", "M12 18h.01"],
   cerrar: ["M6 6l12 12", "M18 6L6 18"],
   json: ["M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2", "M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"],
+  pdf: ["M6 3h9l4 4v14H6z", "M14 3v5h5", "M9 13h6", "M9 17h6"],
   tabla: ["M4 4h16v16H4z", "M4 10h16", "M4 15h16", "M10 4v16"],
   abajo: ["M6 9l6 6 6-6"],
   flecha: ["M5 12h14", "M13 6l6 6-6 6"],
