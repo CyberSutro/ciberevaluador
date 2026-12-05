@@ -472,6 +472,13 @@ class ServidorCiberevaluador(ThreadingHTTPServer):
         self.hosts_permitidos = frozenset({f"127.0.0.1:{puerto_real}", f"localhost:{puerto_real}"})
         self.origenes_permitidos = frozenset({f"http://127.0.0.1:{puerto_real}", f"http://localhost:{puerto_real}"})
 
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        # Que el navegador cierre una conexión (pestaña cerrada, recarga, conexión
+        # inactiva) es normal: no se llena la consola con trazas por ello.
+        if isinstance(sys.exc_info()[1], (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+            return
+        super().handle_error(request, client_address)
+
     def server_bind(self) -> None:
         # Se evita ``socket.getfqdn()`` de HTTPServer.server_bind, que puede tardar
         # varios segundos en algunas redes y no aporta nada en localhost.

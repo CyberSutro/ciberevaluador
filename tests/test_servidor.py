@@ -474,3 +474,18 @@ def test_clave_y_codigo_distintos_en_cada_arranque(tmp_path, datos_sesion, carpe
     finally:
         a.server_close()
         b.server_close()
+
+
+def test_cierre_de_conexion_del_navegador_no_ensucia_la_consola(servidor_prueba, capsys):
+    """Un ConnectionResetError (pestaña cerrada) no debe imprimir una traza."""
+    for error in (ConnectionResetError(), ConnectionAbortedError(), BrokenPipeError()):
+        try:
+            raise error
+        except OSError:
+            servidor_prueba.handle_error(None, ("127.0.0.1", 1))
+    assert capsys.readouterr().err == ""
+    try:
+        raise ValueError("fallo real")
+    except ValueError:
+        servidor_prueba.handle_error(None, ("127.0.0.1", 1))
+    assert "fallo real" in capsys.readouterr().err

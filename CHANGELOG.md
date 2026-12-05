@@ -5,6 +5,22 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.2] - 2026-12-05
+
+### Corregido
+
+- La ventana de comandos ya no se llena de trazas `ConnectionResetError` cuando el navegador
+  cierra una conexión (pestaña cerrada, recarga): es un cierre normal y ahora se ignora. Los
+  errores reales se siguen mostrando.
+
+### Verificado
+
+- Auditoría de completitud contra los 27 puntos de `docs/INVENTARIO_EXCEL.md`: todos presentes
+  en la interfaz y en el Excel exportado.
+- Prueba de punta a punta en navegador: crear, responder, guardar, cerrar y reabrir, reiniciar el
+  servidor, exportar a JSON y Excel e importar (respuestas idénticas). Sin errores de consola en
+  escritorio, móvil ni modo oscuro.
+
 ## [1.2.1] - 2026-12-04
 
 ### Corregido
